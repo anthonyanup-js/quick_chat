@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@source not "../.local";
+:root {
+  color-scheme: dark;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  background: #0b0b0c;
+  color: #f5f5f5;
+}
+button {
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:not(:disabled):hover {
+  filter: brightness(1.15);
+}
+button:focus-visible {
+  outline: 2px solid #aaa;
+  outline-offset: 3px;
+}
+input,
+textarea {
+  outline: none;
+  min-width: 0;
+  flex: 1;
+  color: white;
+  font-weight: 400;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #858588;
+}
+.field {
+  @apply flex items-center gap-3 rounded-[10px] border border-white/15 bg-white/4 px-4 h-12 text-neutral-400 focus-within:border-white/50;
+}
+.art {
+  background: radial-gradient(
+    ellipse at center,
+    #303033 0%,
+    #19191b 48%,
+    #101011 85%
+  );
+}
+[role="alert"] {
+  font-size: 14px;
+  color: #ffaaa5;
+}
+.icon {
+  @apply flex size-10 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-white/10 hover:text-white;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #363638 transparent;
+}
+@media (max-width: 640px) {
+  input,
+  textarea {
+    font-size: 16px;
+  }
+}
