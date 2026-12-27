@@ -8,7 +8,10 @@ FROM base AS build
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
 RUN npm ci --no-audit --no-fund
-COPY . .
+COPY next.config.ts ./next.config.mjs
+COPY tsconfig.json postcss.config.mjs ./
+COPY app ./app
+COPY server ./server
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund \
     && rm -rf .next/cache
 
