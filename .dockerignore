@@ -1,0 +1,15 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!next.config.mjs
+!postcss.config.mjs
+!app/
+!app/**
+!server/
+!server/**
+!prisma/
+!prisma/**
+**/.env*
+**/*.pem
+**/*.key
