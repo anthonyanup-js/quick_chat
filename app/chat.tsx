@@ -6,24 +6,13 @@ import {
   Check,
   CheckCheck,
   LogOut,
-  MessagesSquare,
   Paperclip,
   Search,
   SendHorizontal,
   X,
   LoaderCircle,
 } from "lucide-react";
-import {
-  api,
-  Chat,
-  get,
-  logout,
-  Message,
-  renew,
-  set,
-  User,
-  useChat,
-} from "./store";
+import { api, Chat, logout, Message, renew, set, User, useChat } from "./store";
 import { Brand, Artwork } from "./brand";
 
 const time = (date: string) =>

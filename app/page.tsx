@@ -30,7 +30,7 @@ export default function Page() {
       </div>
     );
   return session ? (
-    <ChatView me={session.user} token={session.token} />
+    <ChatView key={session.user.id} me={session.user} token={session.token} />
   ) : (
     <Account />
   );

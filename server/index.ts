@@ -13,6 +13,8 @@ import { required, local } from "./services";
 async function start() {
   const dev = process.env.NODE_ENV !== "production";
   const origin = new URL(required("APP_URL")).origin;
+  if (!dev && !origin.startsWith("https://"))
+    throw Error("Production requires HTTPS APP_URL");
   const port = Number(process.env.PORT || 3000);
   const ui = next({ dev, port, hostname: "localhost" });
   await db.$connect();

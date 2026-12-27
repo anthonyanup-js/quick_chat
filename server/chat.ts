@@ -18,17 +18,34 @@ const messageFields = {
 const multipart = multer({
   limits: { fileSize: 16 * 1024 * 1024, fields: 2, files: 1 },
 });
-const types = [
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/gif",
-  "video/mp4",
-  "video/webm",
-  "audio/mpeg",
-  "audio/ogg",
-  "audio/wav",
-];
+function matchesType(file: Express.Multer.File) {
+  const data = file.buffer;
+  const starts = (hex: string) =>
+    data.subarray(0, hex.length / 2).toString("hex") === hex;
+  const tag = (offset: number) => data.toString("latin1", offset, offset + 4);
+  switch (file.mimetype) {
+    case "image/png":
+      return starts("89504e470d0a1a0a");
+    case "image/jpeg":
+      return starts("ffd8ff");
+    case "image/gif":
+      return tag(0) === "GIF8";
+    case "image/webp":
+      return tag(0) === "RIFF" && tag(8) === "WEBP";
+    case "video/mp4":
+      return tag(4) === "ftyp";
+    case "video/webm":
+      return starts("1a45dfa3");
+    case "audio/mpeg":
+      return starts("494433") || (data[0] === 255 && (data[1] & 224) === 224);
+    case "audio/ogg":
+      return tag(0) === "OggS";
+    case "audio/wav":
+      return tag(0) === "RIFF" && tag(8) === "WAVE";
+    default:
+      return false;
+  }
+}
 export function chat(io: Server) {
   const api = Router();
   const online = (user: string) => io.sockets.adapter.rooms.has(user);
@@ -172,7 +189,7 @@ export function chat(io: Server) {
         .max(4000)
         .parse(req.body.text || "");
       const mime = req.file?.mimetype;
-      if ((!text && !req.file) || (mime && !types.includes(mime)))
+      if ((!text && !req.file) || (req.file && !matchesType(req.file)))
         return res
           .status(400)
           .json({ error: "Enter a message or select a supported file." });

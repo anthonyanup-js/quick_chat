@@ -61,7 +61,15 @@ export function renew() {
         const response = await request("auth/refresh", {});
         if (previous !== get().session) return;
         if (response.status === 401) set({ ...initial, ready: true });
-        else set({ session: await parse<Session>(response), ready: true });
+        else {
+          const session = await parse<Session>(response);
+          if (previous !== get().session) return;
+          set({
+            ...(previous?.user.id === session.user.id ? {} : initial),
+            session,
+            ready: true,
+          });
+        }
       } catch {
         if (!previous) set({ ready: true });
         else

@@ -98,11 +98,9 @@ auth.post("/verify", limit(12), async (req, res) => {
   const pending =
     attempt.count && (await db.registration.findUnique({ where: { id } }));
   if (!pending || pending.digest !== digest(pending.email, code))
-    return res
-      .status(400)
-      .json({
-        error: "Invalid or expired code. Try again or request a new one.",
-      });
+    return res.status(400).json({
+      error: "Invalid or expired code. Try again or request a new one.",
+    });
   const { email, name, password } = pending;
   const user = await db.$transaction(async (tx) => {
     await tx.registration.delete({ where: { id } });
