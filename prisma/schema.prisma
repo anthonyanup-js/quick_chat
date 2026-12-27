@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Registration {
+  id       String   @id @default(uuid())
+  email    String   @unique
+  name     String
+  password String
+  digest   String
+  expires  DateTime
+  attempts Int      @default(0)
+}
+
+model User {
+  id       String    @id @default(uuid())
+  name     String
+  email    String    @unique
+  password String
+  sessions Session[]
+  sent     Message[] @relation("sent")
+  received Message[] @relation("received")
+}
+
+model Session {
+  id      String   @id @default(uuid())
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nonce   String
+  expires DateTime
+
+  @@index([userId])
+}
+
+model Message {
+  id        Int       @id @default(autoincrement())
+  fromId    String
+  toId      String
+  sender    User      @relation("sent", fields: [fromId], references: [id])
+  recipient User      @relation("received", fields: [toId], references: [id])
+  text      String    @db.Text
+  media     String?
+  mime      String?
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  @@index([fromId, toId, id])
+  @@index([toId, readAt])
+}
