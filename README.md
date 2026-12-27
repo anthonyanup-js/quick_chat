@@ -19,6 +19,22 @@ Use Node.js 24, npm and MySQL 8. Create a dedicated database and a user with mig
 - Use a separate production database and secrets. Set `APP_URL` to the public HTTPS origin. Forward HTTP and WebSocket upgrades for `/socket.io/` to the Node process.
 - Run `npm ci`, `npm run build`, `npm run db:deploy` and `npm start`. Use a long-running Node host. Presence, socket rooms and rate limits currently run in one process.
 
+## Docker
+
+The [Docker workflow](https://github.com/anthonyanup-js/quick_chat/actions/workflows/docker.yml) builds a Linux amd64 image on application changes to main. It runs migrations against temporary MySQL 8.4 and checks that the production server serves the homepage before publishing the full Git commit SHA and `latest` tags to GitHub Container Registry.
+
+Prepare a private `.env.production` file using the AWS and deployment settings above. Use a MySQL hostname reachable from the container. The image runs as the Node user and excludes local data, credentials and development dependencies. Provide credentials at runtime through the hosting environment or an IAM role.
+
+If the package is private, sign in with `docker login ghcr.io` using a GitHub account with package read access. Run these commands on the Docker host.
+
+```sh
+docker pull ghcr.io/anthonyanup-js/quick_chat:latest
+docker run --rm --env-file .env.production ghcr.io/anthonyanup-js/quick_chat:latest npm run db:deploy
+docker run -d --name quick-chat --restart unless-stopped --env-file .env.production -p 127.0.0.1:3000:3000 ghcr.io/anthonyanup-js/quick_chat:latest
+```
+
+Keep `PORT=3000` inside the container for this mapping. Point the HTTPS reverse proxy on the host to port 3000 and enable WebSocket upgrades. For repeatable deployments, replace `latest` with a published commit SHA. To build from source instead, run `docker build -t quick-chat:local .` and use that tag in both run commands.
+
 ## Behavior
 
 Verification codes expire after ten minutes and allow five attempts. The access JWT stays in Zustand memory for up to 15 minutes. Refresh JWTs rotate on use and expire after 30 days. The HTTP-only refresh cookie is restricted to the auth path and uses Secure over HTTPS.
